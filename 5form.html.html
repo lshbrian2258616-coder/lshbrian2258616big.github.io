@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Site Price Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2.8rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .search-section {
+            margin-bottom: 40px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 18px 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 18px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 12px 25px;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .search-selected-btn {
+            padding: 18px 40px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            margin: 20px auto;
+            display: block;
+            min-width: 250px;
+        }
+
+        .search-selected-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-selected-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .site-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .site-card {
+            padding: 20px;
+            border: 3px solid transparent;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 70px;
+            position: relative;
+            user-select: none;
+        }
+
+        .site-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .site-card.selected {
+            border-color: #28a745;
+            box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2);
+        }
+
+        .site-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 25px;
+            height: 25px;
+            background: #28a745;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Individual site styling */
+        .amazon { background: linear-gradient(45deg, #ff9500, #ff7300); color: white; }
+        .ebay { background: linear-gradient(45deg, #0064d2, #004d99); color: white; }
+        .walmart { background: linear-gradient(45deg, #004c91, #0071ce); color: white; }
+        .shopee { background: linear-gradient(45deg, #ee4d2d, #ff6347); color: white; }
+        .bestbuy { background: linear-gradient(45deg, #003da6, #0046be); color: white; }
+        .costco { background: linear-gradient(45deg, #005daa, #0073e6); color: white; }
+        .lowes { background: linear-gradient(45deg, #004990, #0066cc); color: white; }
+        .newegg { background: linear-gradient(45deg, #ffb500, #ffc933); color: white; }
+        .aliexpress { background: linear-gradient(45deg, #ff4747, #ff6b6b); color: white; }
+        .etsy { background: linear-gradient(45deg, #f56040, #ff7a5c); color: white; }
+        .overstock { background: linear-gradient(45deg, #2c5aa0, #3d6bb8); color: white; }
+
+        .selection-info {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .instructions ul {
+            color: #666;
+            line-height: 1.6;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #856404;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .site-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .emoji {
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ Multi-Site Price Finder</h1>
+        <p class="subtitle">Select websites and search across multiple shopping sites instantly</p>
+        
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Enter product name (e.g., iPhone 15, wireless headphones, coffee maker...)">
+            </div>
+
+            <div class="control-buttons">
+                <button class="control-btn" onclick="selectAll()">Select All</button>
+                <button class="control-btn" onclick="selectNone()">Clear All</button>
+                <button class="control-btn" onclick="selectPopular()">Popular Sites</button>
+            </div>
+
+            <div class="selection-info" id="selectionInfo">
+                Click on websites below to select them for searching
+            </div>
+
+            <button class="search-selected-btn" id="searchBtn" onclick="searchSelectedSites()" disabled>
+                🚀 Search Selected Sites (0)
+            </button>
+
+            <div class="site-grid" id="siteGrid">
+                <div class="site-card amazon" data-site="amazon">
+                    <span class="emoji">📦</span> Amazon
+                </div>
+                <div class="site-card ebay" data-site="ebay">
+                    <span class="emoji">🏷️</span> eBay
+                </div>
+                <div class="site-card walmart" data-site="walmart">
+                    <span class="emoji">🏬</span> Walmart
+                </div>
+                <div class="site-card shopee" data-site="shopee">
+                    <span class="emoji">🛒</span> Shopee TW
+                </div>
+                <div class="site-card bestbuy" data-site="bestbuy">
+                    <span class="emoji">🏪</span> Best Buy
+                </div>
+                <div class="site-card costco" data-site="costco">
+                    <span class="emoji">🏢</span> Costco
+                </div>
+                <div class="site-card lowes" data-site="lowes">
+                    <span class="emoji">🏠</span> Lowe's
+                </div>
+                <div class="site-card newegg" data-site="newegg">
+                    <span class="emoji">💻</span> Newegg
+                </div>
+                <div class="site-card aliexpress" data-site="aliexpress">
+                    <span class="emoji">📮</span> AliExpress
+                </div>
+                <div class="site-card etsy" data-site="etsy">
+                    <span class="emoji">🎨</span> Etsy
+                </div>
+                <div class="site-card overstock" data-site="overstock">
+                    <span class="emoji">🏪</span> Overstock
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 How to Use</h3>
+            <ul>
+                <li>Enter your product search term in the text box above</li>
+                <li>Click on the website cards to select which sites you want to search</li>
+                <li>Use "Select All", "Clear All", or "Popular Sites" for quick selection</li>
+                <li>Click "Search Selected Sites" to open tabs for chosen retailers</li>
+                <li>Each site will open in a new tab with your search pre-filled</li>
+                <li>Compare prices across all the open tabs to find the best deal</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <strong>Note:</strong> Your browser may block multiple pop-ups. Allow pop-ups for this site if the searches don't open automatically.
+        </div>
+    </div>
+
+    <script>
+        const shoppingSites = {
+            amazon: 'https://www.amazon.com/s?k=',
+            ebay: 'https://www.ebay.com/sch/i.html?_nkw=',
+            walmart: 'https://www.walmart.com/search?q=',
+            shopee: 'https://shopee.tw/search?keyword=',
+            bestbuy: 'https://www.bestbuy.com/site/searchpage.jsp?st=',
+            costco: 'https://www.costco.com/CatalogSearch?keyword=',
+            lowes: 'https://www.lowes.com/search?searchTerm=',
+            newegg: 'https://www.newegg.com/p/pl?d=',
+            aliexpress: 'https://www.aliexpress.us/w/wholesale-.html?SearchText=',
+            etsy: 'https://www.etsy.com/search?q=',
+            overstock: 'https://www.overstock.com/search?keywords='
+        };
+
+        let selectedSites = new Set();
+
+        // Add click event listeners to site cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const siteCards = document.querySelectorAll('.site-card');
+            siteCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    toggleSite(this.dataset.site, this);
+                });
+            });
+        });
+
+        function toggleSite(site, element) {
+            if (selectedSites.has(site)) {
+                selectedSites.delete(site);
+                element.classList.remove('selected');
+            } else {
+                selectedSites.add(site);
+                element.classList.add('selected');
+            }
+            updateUI();
+        }
+
+        function selectAll() {
+            selectedSites.clear();
+            document.querySelectorAll('.site-card').forEach(card => {
+                const site = card.dataset.site;
+                selectedSites.add(site);
+                card.classList.add('selected');
+            });
+            updateUI();
+        }
+
+        function selectNone() {
+            selectedSites.clear();
+            document.querySelectorAll('.site-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            updateUI();
+        }
+
+        function selectPopular() {
+            selectNone();
+            const popularSites = ['amazon', 'ebay', 'walmart', 'shopee', 'bestbuy'];
+            popularSites.forEach(site => {
+                selectedSites.add(site);
+                document.querySelector(`[data-site="${site}"]`).classList.add('selected');
+            });
+            updateUI();
+        }
+
+        function updateUI() {
+            const count = selectedSites.size;
+            const searchBtn = document.getElementById('searchBtn');
+            const selectionInfo = document.getElementById('selectionInfo');
+            
+            if (count === 0) {
+                searchBtn.disabled = true;
+                searchBtn.textContent = '🚀 Search Selected Sites (0)';
+                selectionInfo.textContent = 'Click on websites below to select them for searching';
+            } else {
+                searchBtn.disabled = false;
+                searchBtn.textContent = `🚀 Search Selected Sites (${count})`;
+                const siteNames = Array.from(selectedSites).map(site => {
+                    const card = document.querySelector(`[data-site="${site}"]`);
+                    return card.textContent.replace(/[^a-zA-Z\s]/g, '').trim();
+                }).join(', ');
+                selectionInfo.textContent = `Selected: ${siteNames}`;
+            }
+        }
+
+        function getSearchTerm() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            if (!searchTerm) {
+                alert('Please enter a product name to search for');
+                return null;
+            }
+            return encodeURIComponent(searchTerm);
+        }
+
+        function searchSelectedSites() {
+            const searchTerm = getSearchTerm();
+            if (!searchTerm || selectedSites.size === 0) return;
+
+            let delay = 0;
+            
+            selectedSites.forEach((site) => {
+                setTimeout(() => {
+                    const url = shoppingSites[site] + searchTerm;
+                    window.open(url, '_blank');
+                }, delay);
+                delay += 300;
+            });
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (selectedSites.size > 0) {
+                    searchSelectedSites();
+                } else {
+                    alert('Please select at least one website first');
+                }
+            }
+        });
+
+        // Auto-focus on the search input
+        window.addEventListener('load', function() {
+            document.getElementById('searchInput').focus();
+        });
+    </script>
+</body>
+</html>
+
+
